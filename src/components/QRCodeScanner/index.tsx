@@ -18,7 +18,7 @@ const QRCodeScanner = ({ setValue }: Props) => {
           height: 250,
         },
       },
-      false
+      false,
     );
     const success = (result: any) => {
       scanner.clear();
@@ -35,7 +35,14 @@ const QRCodeScanner = ({ setValue }: Props) => {
     };
   }, [setValue]);
 
-  return <div id="reader"></div>;
+  return (
+    <section className="surface mx-4 text-center">
+      <p className="mb-4">
+        Izinkan akses kamera, lalu arahkan kode QR ke dalam bingkai.
+      </p>
+      <div id="reader"></div>
+    </section>
+  );
 };
 
 export default QRCodeScanner;

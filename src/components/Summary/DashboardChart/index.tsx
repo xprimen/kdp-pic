@@ -1,4 +1,13 @@
-import { Button } from "@/components/ui/button";
+import { Loading, Notice } from "../../Mobile";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  CartesianGrid,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import {
   getGrafiksetoranGlobal,
   getGrafiksetoranPW,
@@ -6,30 +15,7 @@ import {
 import { numberToString, queryClient } from "@/lib/utils";
 import { TChartKotak } from "@/types";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Loader } from "lucide-react";
 import React from "react";
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
-import { Card, CardContent } from "../../ui/card";
-import {
-  ChartConfig,
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "../../ui/chart";
-
-const chartConfig = {
-  donasiGlobal: {
-    label: "Setoran Global",
-    color: "#16a34a",
-  },
-  donasiPW: {
-    label: "Setoran Anda",
-    color: "#f9802d",
-  },
-} satisfies ChartConfig;
-
 const months = [
   "Januari",
   "Februari",
@@ -47,7 +33,7 @@ const months = [
 
 const DashboardChart = () => {
   const [year, setYear] = React.useState(
-    new Intl.DateTimeFormat("id-ID", { year: "numeric" }).format(new Date())
+    new Intl.DateTimeFormat("id-ID", { year: "numeric" }).format(new Date()),
   ); //Tahun Grafik
 
   const { data, isFetching } = useQuery({
@@ -59,16 +45,16 @@ const DashboardChart = () => {
 
       const data_pw = (await getGrafiksetoranPW(
         accessToken,
-        Number(year)
+        Number(year),
       )) as TChartKotak[];
 
       const data_global = (await getGrafiksetoranGlobal(
         accessToken,
-        Number(year)
+        Number(year),
       )) as TChartKotak[];
 
       const data_global_edit = data_global.filter((d) =>
-        d.month_year.includes(String(year))
+        d.month_year.includes(String(year)),
       );
 
       const res = months.map((month, key: number) => {
@@ -97,91 +83,71 @@ const DashboardChart = () => {
     },
   });
 
-  const arrowButton = (arrow: "left" | "right") => (
-    <Button
-      disabled={
-        Number(year) <= 2024
-          ? arrow === "left"
-            ? true
-            : false
-          : arrow === "left"
-          ? false
-          : true
-      }
-      onClick={() => {
-        const newYear = Number(year) + (arrow === "left" ? -1 : 1);
-        setYear(String(newYear));
-      }}
-      variant="outline"
-      size="icon"
-      className="w-8 h-8 border-0 bg-transparent rounded-full"
-    >
-      {arrow === "left" ? (
-        <ChevronLeft size={20} className="text-foreground" />
-      ) : (
-        <ChevronRight size={20} className="text-foreground" />
-      )}
-    </Button>
-  );
-
   return (
-    <Card className="mx-4 pt-4">
-      <CardContent>
-        <div className="flex flex-row justify-between items-center pb-4">
-          <h4>Grafik Setoran Tahun {year}</h4>
-          {isFetching ? (
-            <Loader className="text-slate-500 animate-spin" />
-          ) : (
-            <div className="flex flex-row items-center gap-x-2">
-              {arrowButton("left")}
-              {arrowButton("right")}
-            </div>
-          )}
-        </div>
-        {isFetching ? (
-          <div className="min-h-[200px] w-full flex justify-center items-center">
-            <Loader className="text-slate-500 animate-spin" />
-          </div>
-        ) : (
-          <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-            <BarChart accessibilityLayer data={data}>
-              <CartesianGrid vertical={false} />
-              <XAxis
-                dataKey="month"
-                tickLine={false}
-                tickMargin={10}
-                axisLine={false}
-                tickFormatter={(value) => value.slice(0, 3)}
-              />
-              <ChartTooltip
-                content={
-                  <ChartTooltipContent
-                    formatter={(value) => {
-                      const newFormat = numberToString(Number(value));
-                      return `Rp ${newFormat}`;
-                    }}
-                    indicator="dot"
-                  />
-                }
-              />
-              <ChartLegend content={<ChartLegendContent />} />
-              {/* <Bar dataKey="donasi" fill="var(--color-donasi)" radius={4} /> */}
-              <Bar
-                dataKey="donasiPW"
-                fill={chartConfig.donasiPW.color}
-                radius={4}
-              />
-              <Bar
-                dataKey="donasiGlobal"
-                fill={chartConfig.donasiGlobal.color}
-                radius={4}
-              />
-            </BarChart>
-          </ChartContainer>
-        )}
-      </CardContent>
-    </Card>
+    <section className="surface chart">
+      <div className="flexline">
+        <h2>Grafik setoran</h2>
+        <select
+          aria-label="Tahun setoran"
+          value={year}
+          onChange={(e) => setYear(e.target.value)}
+        >
+          {Array.from({ length: new Date().getFullYear() - 2023 }, (_, i) => (
+            <option key={i}>{2024 + i}</option>
+          ))}
+        </select>
+      </div>
+      {isFetching ? (
+        <Loading />
+      ) : !data ? (
+        <Notice>Grafik belum tersedia.</Notice>
+      ) : (
+        <ResponsiveContainer width="100%" height={168}>
+          <BarChart
+            data={data}
+            margin={{ left: 0, right: 0, top: 12, bottom: 0 }}
+            barGap={1}
+          >
+            <CartesianGrid vertical={false} stroke="var(--line)" />
+            <XAxis
+              dataKey="month"
+              interval={0}
+              tickFormatter={(m) => m.slice(0, 3)}
+              fontSize={9}
+              tickLine={false}
+            />
+            <YAxis
+              width={38}
+              tickFormatter={(n) =>
+                Intl.NumberFormat("id-ID", { notation: "compact" }).format(n)
+              }
+              tickLine={false}
+              fontSize={9}
+            />
+            <Tooltip
+              formatter={(v) => "Rp" + numberToString(Number(v))}
+              contentStyle={{ borderRadius: 12, fontSize: 12 }}
+            />
+            <Bar
+              dataKey="donasiPW"
+              name="Setoran Anda"
+              fill="var(--green)"
+              radius={[3, 3, 0, 0]}
+            />
+            <Bar
+              dataKey="donasiGlobal"
+              name="Setoran global"
+              fill="var(--gold)"
+              radius={[3, 3, 0, 0]}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      )}
+      <div className="keys">
+        <span>Setoran Anda</span>
+        <span>Setoran global</span>
+      </div>
+    </section>
   );
 };
-
 export default DashboardChart;

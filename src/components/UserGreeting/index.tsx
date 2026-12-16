@@ -1,6 +1,6 @@
 "use client";
 import { LoginDataResponse, TUserProfile } from "@/types";
-import { Avatar, AvatarFallback } from "../ui/avatar";
+import { Initials } from "../Mobile";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/utils";
 import { getUserProfile } from "@/lib/actions/users";
@@ -17,22 +17,26 @@ const UserGreeting = ({ userdata }: Props) => {
       };
       const userProfile = (await getUserProfile(
         accessToken,
-        userdata.id
+        userdata.id,
       )) as TUserProfile;
       return userProfile;
     },
   });
 
+  const name = userProfile?.nama || userdata.nama;
   return (
-    <div className="flex items-center justify-between h-full px-4 py-4">
-      <div className="flex-1 font-semibold">Hi, {userProfile?.nama}</div>
-      <Avatar>
-        <AvatarFallback className="text-white bg-primary">
-          {userProfile?.nama.slice(0, 1)}
-        </AvatarFallback>
-      </Avatar>
-    </div>
+    <header className="hello">
+      <div>
+        <h1>Halo, {name}</h1>
+        <p>
+          {new Date().toLocaleDateString("id-ID", {
+            month: "long",
+            year: "numeric",
+          })}
+        </p>
+      </div>
+      <Initials name={name} />
+    </header>
   );
 };
-
 export default UserGreeting;
