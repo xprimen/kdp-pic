@@ -21,7 +21,7 @@ const UserView = () => {
 
   return (
     <div className="mb-20">
-      <TableToolbars add={{ link: "/secure/users/add" }} />
+      <TableToolbars add={{ single: { link: "/secure/users/add" } }} />
       <div className="flex flex-col gap-2 my-4">
         {isFetching &&
           [...Array(10)].map((_, i) => (

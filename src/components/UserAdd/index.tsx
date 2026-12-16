@@ -144,9 +144,15 @@ const UserAdd = ({ userdata }: Props) => {
   };
 
   React.useEffect(() => {
-    tryGetMawil();
-    tryGetSubMawil();
-    tryGetPropinsi();
+    let active = true;
+    const loadInitialData = async () => {
+      if (!active) return;
+      await Promise.all([tryGetMawil(), tryGetSubMawil(), tryGetPropinsi()]);
+    };
+    void loadInitialData();
+    return () => {
+      active = false;
+    };
   }, [tryGetMawil, tryGetPropinsi, tryGetSubMawil]);
 
   const mutation = useMutation({

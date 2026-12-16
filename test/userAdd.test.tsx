@@ -1,4 +1,4 @@
-import { renderHook, act } from "@testing-library/react-hooks";
+import { renderHook, act, waitFor } from "@testing-library/react";
 import { getSubmawil } from "@/lib/actions/users";
 import { useCallback, useState } from "react";
 import { TSubmawil } from "@/types";
@@ -8,21 +8,23 @@ jest.mock("@/lib/actions/users", () => ({
   getSubmawil: jest.fn(),
 }));
 
+const mockedGetSubmawil = getSubmawil as jest.MockedFunction<typeof getSubmawil>;
+
 describe("tryGetSubMawil", () => {
   const mockToken = "mockToken";
   const mockUserdata = { mawil: "1" };
-  const mockSubMawil: TSubmawil[] | never[] = [
-    { id: "1", nama_submawil: "SubMawil1" },
+  const mockSubMawil: TSubmawil[] = [
+    { id: 1, nama_submawil: "SubMawil1" },
   ];
 
   beforeEach(() => {
-    (getSubmawil as jest.Mock).mockClear();
+    mockedGetSubmawil.mockClear();
   });
 
   it("should fetch submawils and update state on success", async () => {
-    (getSubmawil as jest.Mock).mockResolvedValue(mockSubMawil);
+    mockedGetSubmawil.mockResolvedValue(mockSubMawil);
 
-    const { result, waitForNextUpdate } = renderHook(() => {
+    const { result } = renderHook(() => {
       const [subMawils, setSubMawils] = useState<TSubmawil[]>([]);
       const tryGetSubMawil = useCallback(async () => {
         const newSubMawil = await getSubmawil(
@@ -35,13 +37,13 @@ describe("tryGetSubMawil", () => {
       return { subMawils, tryGetSubMawil };
     });
 
-    act(() => {
-      result.current.tryGetSubMawil();
+    await act(async () => {
+      await result.current.tryGetSubMawil();
     });
 
-    await waitForNextUpdate();
-
-    expect(result.current.subMawils).toEqual(mockSubMawil);
+    await waitFor(() => {
+      expect(result.current.subMawils).toEqual(mockSubMawil);
+    });
     expect(getSubmawil).toHaveBeenCalledWith(
       mockToken,
       Number(mockUserdata.mawil)
@@ -50,9 +52,12 @@ describe("tryGetSubMawil", () => {
 
   it("should handle error when fetching submawils", async () => {
     const error = new Error("Failed to fetch submawils");
-    (getSubmawil as jest.Mock).mockRejectedValue(error);
+    mockedGetSubmawil.mockRejectedValue(error);
+    const consoleErrorSpy = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
 
-    const { result, waitForNextUpdate } = renderHook(() => {
+    const { result } = renderHook(() => {
       const [subMawils, setSubMawils] = useState<TSubmawil[]>([]);
       const tryGetSubMawil = useCallback(async () => {
         try {
@@ -69,16 +74,15 @@ describe("tryGetSubMawil", () => {
       return { subMawils, tryGetSubMawil };
     });
 
-    act(() => {
-      result.current.tryGetSubMawil();
+    await act(async () => {
+      await result.current.tryGetSubMawil();
     });
-
-    await waitForNextUpdate();
 
     expect(result.current.subMawils).toEqual([]);
     expect(getSubmawil).toHaveBeenCalledWith(
       mockToken,
       Number(mockUserdata.mawil)
     );
+    consoleErrorSpy.mockRestore();
   });
 });

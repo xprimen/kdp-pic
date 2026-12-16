@@ -320,7 +320,7 @@ const SetorMultiKotak = () => {
                       id="tgl_setor"
                       {...field}
                       value={form.getValues("tgl_setor")}
-                      onChange={(date) =>
+                      onChange={(date: Date | null) =>
                         form.setValue(
                           "tgl_setor",
                           new Intl.DateTimeFormat("fr-CA", {

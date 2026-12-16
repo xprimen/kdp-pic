@@ -313,7 +313,7 @@ const BukaUpdate = ({ id }: Props) => {
                       id="tgl_stop"
                       {...field}
                       value={form.getValues("tgl_stop")}
-                      onChange={(date) =>
+                      onChange={(date: Date | null) =>
                         form.setValue(
                           "tgl_stop",
                           new Intl.DateTimeFormat("fr-CA", {

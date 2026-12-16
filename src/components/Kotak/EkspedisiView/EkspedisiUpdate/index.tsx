@@ -63,6 +63,7 @@ const EkspedisiUpdate = ({ id }: Props) => {
         accessToken: string;
       };
       const data = await getEkspedisiKotak(accessToken);
+      console.log("data : ", data);
       let filter = data.filter((item) => item.id === id)[0];
       const filterDetail = filter.detail_kirim_kotaks.filter(
         (item) => item.status_terima === 0
@@ -264,7 +265,7 @@ const EkspedisiUpdate = ({ id }: Props) => {
                       id="tgl_terima"
                       {...field}
                       value={form.getValues("tgl_terima")}
-                      onChange={(date) =>
+                      onChange={(date: Date | null) =>
                         form.setValue(
                           "tgl_terima",
                           new Intl.DateTimeFormat("fr-CA", {

@@ -6,7 +6,14 @@ import { getEkspedisiKotak } from "@/lib/actions/kotak";
 import { queryClient } from "@/lib/utils";
 import { statusKotakBGColor, TEkspedisiKotak } from "@/types";
 import { useQuery } from "@tanstack/react-query";
-import { Calendar, CheckCircle, FileBox, Info, Send } from "lucide-react";
+import {
+  Calendar,
+  CheckCircle,
+  FileBox,
+  GitPullRequestArrow,
+  Info,
+  Send,
+} from "lucide-react";
 import Link from "next/link";
 
 const EkspedisiView = () => {
@@ -24,9 +31,18 @@ const EkspedisiView = () => {
     <div className="mb-20">
       <TableToolbars
         add={{
-          link: "/secure/kotak/ekspedisi/kirim",
-          icon: <Send />,
-          label: "Kirim Kotak",
+          multiple: [
+            {
+              link: "/secure/kotak/ekspedisi/kirim",
+              icon: <Send />,
+              label: "Kirim Kotak",
+            },
+            {
+              link: "/secure/kotak/ekspedisi/tarik",
+              icon: <GitPullRequestArrow />,
+              label: "Tarik Kotak",
+            },
+          ],
         }}
       />
       <div className="flex flex-col gap-2 my-4">

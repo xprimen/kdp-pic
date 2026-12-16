@@ -51,10 +51,12 @@ const BukaView = ({ userdata }: Props) => {
     <div className="mb-20">
       <TableToolbars
         add={{
-          link: "/secure/kotak/buka/scan",
-          label: "Scan Kotak",
-          variant: "default",
-          icon: <ScanQrCodeIcon className="w-4 h-4" />,
+          single: {
+            link: "/secure/kotak/buka/scan",
+            label: "Scan Kotak",
+            variant: "default",
+            icon: <ScanQrCodeIcon className="w-4 h-4" />,
+          },
         }}
       />
       <div className="flex flex-col gap-2 my-4">

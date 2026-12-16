@@ -1,11 +1,9 @@
 import EkspedisiUpdate from "@/components/Kotak/EkspedisiView/EkspedisiUpdate";
 import TopNavbar from "@/components/TopNavbar";
 import AnimateSlideIn from "@/components/utilities/AnimateSlideInRight";
-import { LoginDataResponse } from "@/types";
-import { cookies } from "next/headers";
-import React from "react";
 
-const Page = ({ params: { id } }: { params: { id: string } }) => {
+const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
+  const { id } = await params;
   return (
     <AnimateSlideIn direction="left" className="pb-4">
       <TopNavbar title="Penerimaan Kotak" backButton />

@@ -6,8 +6,8 @@ type Props = {
   children: React.ReactNode;
 };
 
-function AdminLayout({ children }: Props) {
-  const refreshToken = getRefreshToken() || "";
+async function AdminLayout({ children }: Props) {
+  const refreshToken = (await getRefreshToken()) || "";
 
   return (
     <QueryClientWrapper refreshToken={refreshToken}>

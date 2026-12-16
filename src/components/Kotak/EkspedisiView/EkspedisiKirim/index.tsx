@@ -297,7 +297,7 @@ const EkspedisiKirim = () => {
                       id="tgl_terima"
                       {...field}
                       value={form.getValues("tgl_kirim")}
-                      onChange={(date) =>
+                      onChange={(date: Date | null) =>
                         form.setValue(
                           "tgl_kirim",
                           new Intl.DateTimeFormat("fr-CA", {

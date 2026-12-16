@@ -47,13 +47,11 @@ export const getKotakSetor = async (
         desc: [],
       };
       kotakSudahSetorSorted["asc"] = [...kotakSudahSetor];
-      kotakSudahSetorSorted["desc"] = kotakSudahSetor.sort((a, b) =>
-        a.setor.tgl_setor > b.setor.tgl_setor
-          ? -1
-          : a.setor.tgl_setor < b.setor.tgl_setor
-          ? 1
-          : 0
-      );
+      kotakSudahSetorSorted["desc"] = [...kotakSudahSetor].sort((a, b) => {
+        const tglA = a.setor?.tgl_setor ?? "";
+        const tglB = b.setor?.tgl_setor ?? "";
+        return tglA > tglB ? -1 : tglA < tglB ? 1 : 0;
+      });
 
       return [...dataAddStatusKotak, ...kotakSudahSetorSorted[sort]];
     });

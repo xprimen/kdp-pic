@@ -11,7 +11,11 @@ const useCurrentLocation = (): {
     latitude: 0,
     longitude: 0,
   });
-  const [error, setError] = useState<ErrorLocation | null>(null);
+  const [error, setError] = useState<ErrorLocation | null>(() =>
+    typeof navigator !== "undefined" && !navigator.geolocation
+      ? { message: "Geolocation is not supported by your browser" }
+      : null
+  );
 
   const handleSuccess = useCallback((position: GeolocationPosition) => {
     setLocation({
@@ -34,7 +38,6 @@ const useCurrentLocation = (): {
   useEffect(() => {
     const geo = navigator.geolocation;
     if (!geo) {
-      setError({ message: "Geolocation is not supported by your browser" });
       return;
     }
 

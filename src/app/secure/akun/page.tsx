@@ -20,13 +20,16 @@ const links = [
   },
 ];
 
-const Akun = () => {
+const Akun = async () => {
+  const user = await userdata();
+  if (!user) return null;
+
   return (
     <>
       <TopNavbar title="Akun" />
-      <BottomNavbar role={userdata()?.role} />
+      <BottomNavbar role={user.role} />
       <div className="flex flex-col">
-        <UserInfo userdata={userdata()} />
+        <UserInfo userdata={user} />
         {links.map((link) => (
           <Link
             key={link.title}

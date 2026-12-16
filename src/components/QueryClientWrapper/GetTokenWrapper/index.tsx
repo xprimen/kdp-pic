@@ -18,25 +18,28 @@ const GetTokenWrapper = ({
   const router = useRouter();
   const { toast } = useToast();
   const pathname = usePathname();
-  const { data } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["token"],
-    refetchInterval: 1000 * 10,
-    queryFn: async () =>
-      await axios
-        .get(`${process.env.BASE_API}/token`, {
+    enabled: Boolean(refreshToken),
+    refetchInterval: 1000 * 60,
+    staleTime: 1000 * 30,
+    queryFn: async () => {
+      try {
+        const res = await axios.get(`${process.env.BASE_API}/token`, {
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${refreshToken}`,
           },
-        })
-        .then((res) => {
-          return res.data;
-        })
-        .catch((error: AxiosError) => {
-          if (error.response?.status === 403) {
-            logoutAction();
-          }
-        }),
+        });
+        return res.data ?? null;
+      } catch (error) {
+        const axiosError = error as AxiosError;
+        if (axiosError.response?.status === 403 || axiosError.response?.status === 401) {
+          await logoutAction();
+        }
+        throw error;
+      }
+    },
   });
 
   const { data: userProfile } = useQuery({
@@ -45,7 +48,7 @@ const GetTokenWrapper = ({
       const decodedToken = decodeToken<LoginDataResponse>(data.accessToken);
       return getUserProfile(data.accessToken, decodedToken.id);
     },
-    enabled: !!data,
+    enabled: Boolean(data?.accessToken),
   });
 
   const showInfo = useCallback(
@@ -87,6 +90,14 @@ const GetTokenWrapper = ({
   useEffect(() => {
     if (userProfile) showInfo(userProfile);
   }, [showInfo, userProfile]);
+
+  if (isPending || !data?.accessToken) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
+        Memuat sesi...
+      </div>
+    );
+  }
 
   return <div>{children}</div>;
 };

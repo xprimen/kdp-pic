@@ -40,10 +40,9 @@ import {
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 const SetorView = () => {
-  const [kotakBelumSetor, setKotakBelumSetor] = useState<TKotakSetor[]>([]);
   const [loading, setLoading] = useState(false);
   const { data, isFetching } = useQuery({
     queryKey: ["historyKotakSetor"],
@@ -51,11 +50,14 @@ const SetorView = () => {
       const { accessToken } = (await queryClient.getQueryData(["token"])) as {
         accessToken: string;
       };
-      const get = await getKotakSetor(accessToken);
-      setKotakBelumSetor(get.filter((item) => item.id_status_kotak === 3));
-      return get;
+      return await getKotakSetor(accessToken);
     },
   });
+
+  const kotakBelumSetor = useMemo(
+    () => (data ?? []).filter((item) => item.id_status_kotak === 3),
+    [data]
+  );
 
   const mutation = useMutation({
     mutationFn: deleteKotakBuka,

@@ -541,7 +541,7 @@ const BukaEdit = ({ id }: Props) => {
                       id="tgl_start"
                       {...field}
                       value={form.getValues("tgl_start")}
-                      onChange={(date) =>
+                      onChange={(date: Date | null) =>
                         form.setValue(
                           "tgl_start",
                           new Intl.DateTimeFormat("fr-CA", {
