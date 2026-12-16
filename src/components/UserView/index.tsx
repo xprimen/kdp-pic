@@ -1,12 +1,10 @@
 "use client";
 import { getUsers } from "@/lib/actions/users";
 import { queryClient } from "@/lib/utils";
-import { TUser } from "@/types";
 import { useQuery } from "@tanstack/react-query";
-import { User } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Skeleton } from "../ui/skeleton";
-import TableToolbars from "../utilities/TableToolbars";
+import { Plus, MapPin, ChevronRight } from "lucide-react";
+import { Initials, Loading, Notice } from "../Mobile";
+import TableToolbars, { useFilters } from "../utilities/TableToolbars";
 
 const UserView = () => {
   const { data: users, isFetching } = useQuery({
@@ -19,59 +17,51 @@ const UserView = () => {
     },
   });
 
+  const f = useFilters();
+  const rows = users?.filter((u) =>
+    f.matches(u.nama + " " + u.username, u.mawil.nama_mawil),
+  );
   return (
-    <div className="mb-20">
-      <TableToolbars add={{ link: "/secure/users/add" }} />
-      <div className="flex flex-col gap-2 my-4">
-        {isFetching &&
-          [...Array(10)].map((_, i) => (
-            <div key={i} className="bg-white px-4 py-2">
-              <Card>
-                <CardHeader className="py-2">
-                  <CardTitle className="text-lg flex items-center gap-x-2">
-                    <Skeleton className="h-4 w-4" />
-                    <Skeleton className="h-4 w-full" />
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-slate-500 text-sm flex justify-between">
-                    <Skeleton className="h-4 w-1/2" />
-                    <Skeleton className="h-4 w-1/2" />
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          ))}
-        {users?.map((dt: TUser) => {
-          return (
-            <div key={dt.username} className="bg-white px-4 py-2">
-              <Card>
-                <CardHeader className="py-2">
-                  <CardTitle className="text-lg flex items-center gap-x-2">
-                    <User size="20" /> {dt.nama}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-slate-500 text-sm flex justify-between space-y-2 flex-col">
-                    <span>@{dt.username}</span>
-                    <div>
-                      <span className="text-slate-700 font-semibold">
-                        {dt.mawil.nama_mawil}
-                      </span>
-                      {" -> "}
-                      <span className="text-slate-700 font-semibold text-xs">
-                        {dt.sub_mawil.nama_submawil}
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <section className="stack px-4">
+      <TableToolbars
+        pic
+        href="/secure/users/add"
+        label="Tambah PIC"
+        icon={<Plus />}
+        filters={f}
+        options={Array.from(
+          new Set(users?.map((u) => u.mawil.nama_mawil).filter(Boolean)),
+        )}
+      />
+      {isFetching ? (
+        <Loading />
+      ) : rows?.length ? (
+        rows.map((u) => (
+          <details className="person" key={u.username}>
+            <summary className="flexline">
+              <Initials name={u.nama} />
+              <div className="flex-1">
+                <b>{u.nama}</b>
+                <p>@{u.username}</p>
+                <p className="flex items-center gap-1">
+                  <MapPin size={14} />
+                  {u.mawil.nama_mawil} • {u.sub_mawil.nama_submawil}
+                </p>
+              </div>
+              <ChevronRight size={20} />
+            </summary>
+            <p className="pt-3">
+              {u.alamat || "Alamat belum tersedia"} ·{" "}
+              {u.tlp || "Telepon belum tersedia"}
+            </p>
+          </details>
+        ))
+      ) : (
+        <Notice>
+          {users ? "Tidak ada PIC yang cocok." : "Daftar PIC gagal dimuat."}
+        </Notice>
+      )}
+    </section>
   );
 };
-
 export default UserView;

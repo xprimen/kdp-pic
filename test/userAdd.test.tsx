@@ -12,22 +12,22 @@ describe("tryGetSubMawil", () => {
   const mockToken = "mockToken";
   const mockUserdata = { mawil: "1" };
   const mockSubMawil: TSubmawil[] | never[] = [
-    { id: "1", nama_submawil: "SubMawil1" },
+    { id: 1, nama_submawil: "SubMawil1" },
   ];
 
   beforeEach(() => {
-    (getSubmawil as jest.Mock).mockClear();
+    jest.mocked(getSubmawil).mockClear();
   });
 
   it("should fetch submawils and update state on success", async () => {
-    (getSubmawil as jest.Mock).mockResolvedValue(mockSubMawil);
+    jest.mocked(getSubmawil).mockResolvedValue(mockSubMawil);
 
-    const { result, waitForNextUpdate } = renderHook(() => {
+    const { result } = renderHook(() => {
       const [subMawils, setSubMawils] = useState<TSubmawil[]>([]);
       const tryGetSubMawil = useCallback(async () => {
         const newSubMawil = await getSubmawil(
           mockToken,
-          Number(mockUserdata.mawil)
+          Number(mockUserdata.mawil),
         );
         setSubMawils(newSubMawil);
       }, []);
@@ -35,30 +35,28 @@ describe("tryGetSubMawil", () => {
       return { subMawils, tryGetSubMawil };
     });
 
-    act(() => {
-      result.current.tryGetSubMawil();
+    await act(async () => {
+      await result.current.tryGetSubMawil();
     });
-
-    await waitForNextUpdate();
 
     expect(result.current.subMawils).toEqual(mockSubMawil);
     expect(getSubmawil).toHaveBeenCalledWith(
       mockToken,
-      Number(mockUserdata.mawil)
+      Number(mockUserdata.mawil),
     );
   });
 
   it("should handle error when fetching submawils", async () => {
     const error = new Error("Failed to fetch submawils");
-    (getSubmawil as jest.Mock).mockRejectedValue(error);
+    jest.mocked(getSubmawil).mockRejectedValue(error);
 
-    const { result, waitForNextUpdate } = renderHook(() => {
+    const { result } = renderHook(() => {
       const [subMawils, setSubMawils] = useState<TSubmawil[]>([]);
       const tryGetSubMawil = useCallback(async () => {
         try {
           const newSubMawil = await getSubmawil(
             mockToken,
-            Number(mockUserdata.mawil)
+            Number(mockUserdata.mawil),
           );
           setSubMawils(newSubMawil);
         } catch (e) {
@@ -69,16 +67,14 @@ describe("tryGetSubMawil", () => {
       return { subMawils, tryGetSubMawil };
     });
 
-    act(() => {
-      result.current.tryGetSubMawil();
+    await act(async () => {
+      await result.current.tryGetSubMawil();
     });
-
-    await waitForNextUpdate();
 
     expect(result.current.subMawils).toEqual([]);
     expect(getSubmawil).toHaveBeenCalledWith(
       mockToken,
-      Number(mockUserdata.mawil)
+      Number(mockUserdata.mawil),
     );
   });
 });

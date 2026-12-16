@@ -1,12 +1,13 @@
 "use client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import TableToolbars from "@/components/utilities/TableToolbars";
+import { Loading, Notice, Cube } from "../../Mobile";
+import { Truck } from "lucide-react";
+import TableToolbars, {
+  useFilters,
+} from "@/components/utilities/TableToolbars";
 import { getEkspedisiKotak } from "@/lib/actions/kotak";
 import { queryClient } from "@/lib/utils";
-import { statusKotakBGColor, TEkspedisiKotak } from "@/types";
+import { TEkspedisiKotak } from "@/types";
 import { useQuery } from "@tanstack/react-query";
-import { Calendar, CheckCircle, FileBox, Info, Send } from "lucide-react";
 import Link from "next/link";
 
 const EkspedisiView = () => {
@@ -20,73 +21,68 @@ const EkspedisiView = () => {
     },
   });
 
+  const f = useFilters();
+  const rows = data?.filter((d) =>
+    f.matches(
+      d.pengirim.nama +
+        " " +
+        d.detail_kirim_kotaks?.map((k) => k.kotak.kode_kotak).join(" "),
+      d.status_terima === 1 ? "Diterima" : "Menunggu",
+    ),
+  );
   return (
-    <div className="mb-20">
+    <div className="stack px-4">
       <TableToolbars
-        add={{
-          link: "/secure/kotak/ekspedisi/kirim",
-          icon: <Send />,
-          label: "Kirim Kotak",
-        }}
+        href="/secure/kotak/ekspedisi/kirim"
+        label="Kirim kotak"
+        icon={<Truck />}
+        filters={f}
+        options={Array.from(
+          new Set(
+            data?.map((d) => (d.status_terima === 1 ? "Diterima" : "Menunggu")),
+          ),
+        )}
       />
-      <div className="flex flex-col gap-2 my-4">
-        {isFetching &&
-          [...Array(10)].map((_, i) => (
-            <div key={i} className="bg-white px-4 py-2">
-              <Card>
-                <CardHeader className="py-2">
-                  <CardTitle className="text-lg flex items-center gap-x-2">
-                    <Skeleton className="h-4 w-4" />
-                    <Skeleton className="h-4 w-full" />
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-slate-500 text-sm flex justify-between">
-                    <Skeleton className="h-4 w-1/2" />
-                    <Skeleton className="h-4 w-1/2" />
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          ))}
-        {data?.map((dt: TEkspedisiKotak) => (
+      {isFetching ? (
+        <Loading />
+      ) : !rows?.length ? (
+        <Notice>
+          {!data
+            ? "Gagal memuat data."
+            : f.query || f.choice
+              ? "Tidak ada hasil yang cocok."
+              : "Belum ada kiriman kotak."}
+        </Notice>
+      ) : (
+        rows.map((dt) => (
           <Link
-            href={`/secure/kotak/ekspedisi/${dt.id}`}
             key={dt.id}
-            className="bg-white px-4 py-2"
+            className="surface stack"
+            href={"/secure/kotak/ekspedisi/" + dt.id}
           >
-            <Card className={statusKotakBGColor[dt.status_terima]}>
-              <CardHeader className="py-2">
-                <CardTitle className="text-lg flex justify-between items-center gap-x-2">
-                  <div className="flex items-center gap-x-2">
-                    <FileBox size="20" />
-                    <h2>Kiriman Kotak dari {dt.pengirim.nama}</h2>
-                  </div>
-                  {dt.status_terima === 1 ? (
-                    <CheckCircle size="20" className="text-green-500" />
-                  ) : (
-                    <Info size="20" className="text-yellow-500" />
-                  )}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-slate-500 text-sm flex justify-between">
-                  <div className="flex gap-2 items-center">
-                    <Calendar size="20" />
-                    <span className="text-slate-700 font-semibold">
-                      {Intl.DateTimeFormat("id-ID").format(
-                        new Date(dt.tgl_kirim)
-                      )}
-                    </span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <div className="flexline">
+              <Cube />
+              <b className="flex-1">Dari {dt.pengirim.nama}</b>
+              <span
+                className="badge"
+                data-status={dt.status_terima === 1 ? 2 : 0}
+              >
+                {dt.status_terima === 1 ? "Diterima" : "Menunggu"}
+              </span>
+            </div>
+            <p>
+              {dt.detail_kirim_kotaks
+                ?.map((k) => k.kotak.kode_kotak)
+                .join(", ")}
+            </p>
+            <p>
+              Penerima #{dt.id_penerima} ·{" "}
+              {new Date(dt.tgl_kirim).toLocaleDateString("id-ID")}
+            </p>
           </Link>
-        ))}
-      </div>
+        ))
+      )}
     </div>
   );
 };
-
 export default EkspedisiView;

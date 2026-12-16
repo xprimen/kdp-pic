@@ -1,17 +1,10 @@
-import React from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Cube, Loading, Notice } from "../../Mobile";
+import Link from "next/link";
+import { MapPin, ChevronRight } from "lucide-react";
 import { getKotak, getKotakSetor } from "@/lib/actions/kotak";
 import { queryClient } from "@/lib/utils";
 import { TKotak, TKotakSetor } from "@/types";
 import { useQuery } from "@tanstack/react-query";
-import { Box } from "lucide-react";
 
 const TotalKotak = () => {
   const { data, isFetching } = useQuery({
@@ -27,13 +20,13 @@ const TotalKotak = () => {
       };
       const data = await getKotak(accessToken);
       const kotakTerpasang = data.filter(
-        (dt: TKotak) => dt.id_status_kotak === 2
+        (dt: TKotak) => dt.id_status_kotak === 2,
       );
       const kotakIdle = data.filter((dt: TKotak) => dt.id_status_kotak === 1);
 
       let kotakBelumSetor = (await getKotakSetor(accessToken)) as TKotakSetor[];
       kotakBelumSetor = kotakBelumSetor.filter(
-        (dt: TKotakSetor) => dt.id_status_kotak === 3
+        (dt: TKotakSetor) => dt.id_status_kotak === 3,
       );
 
       const totalKotak = kotakIdle.length + kotakTerpasang.length;
@@ -48,49 +41,39 @@ const TotalKotak = () => {
     refetchOnMount: true,
   });
 
+  if (!data)
+    return isFetching ? (
+      <Loading />
+    ) : (
+      <Notice>Data kotak belum tersedia.</Notice>
+    );
+  const parts = [data.terpasang, data.idle, data.belumSetor];
   return (
-    <Card x-chunk="dashboard-05-chunk-2" className="relative">
-      <Box className="absolute text-slate-300 right-0 top-1/2 w-20 h-20 -translate-x-1/2 -translate-y-1/2" />
-      <CardHeader className="pb-2">
-        <CardDescription>Total Kotak</CardDescription>
-        {isFetching ? (
-          <CardTitle className="flex items-center">
-            <Skeleton className="w-32 h-8" />
-          </CardTitle>
-        ) : (
-          <CardTitle className="text-4xl">{data?.total} Kotak</CardTitle>
-        )}
-      </CardHeader>
-      <CardContent>
-        <div className="text-xs text-muted-foreground flex items-center space-x-1">
-          <div className="text-blue-600 flex items-center space-x-1 border-r-black/50 border-r pr-2">
-            {isFetching ? (
-              <Skeleton className="w-8 h-4" />
-            ) : (
-              <span>{data?.idle}</span>
-            )}
-            <span>Idle</span>
-          </div>
-          <div className="text-green-600 flex items-center space-x-1 border-r-black/50 border-r pr-2">
-            {isFetching ? (
-              <Skeleton className="w-8 h-4" />
-            ) : (
-              <span>{data?.terpasang}</span>
-            )}
-            <span>Terpasang</span>
-          </div>
-          <div className="text-red-600 flex items-center space-x-1">
-            {isFetching ? (
-              <Skeleton className="w-8 h-4" />
-            ) : (
-              <span>{data?.belumSetor}</span>
-            )}
-            <span>Pending</span>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <section className="surface">
+      <div className="flexline">
+        <h2 className="flex items-center gap-2">
+          <Cube />
+          {data.total} Kotak
+        </h2>
+        <Link className="maplink" href="/secure/maps">
+          <MapPin size={19} />
+          Peta kotak
+          <ChevronRight size={16} />
+        </Link>
+      </div>
+      <div className="meter">
+        {parts.map((n, i) => (
+          <span key={i} style={{ flexGrow: n }} />
+        ))}
+      </div>
+      <div className="counts">
+        {["Terpasang", "Idle", "Pending"].map((v, i) => (
+          <span key={i}>
+            {parts[i]} {v}
+          </span>
+        ))}
+      </div>
+    </section>
   );
 };
-
 export default TotalKotak;

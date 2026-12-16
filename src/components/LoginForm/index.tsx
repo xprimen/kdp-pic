@@ -1,17 +1,17 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+
 import { Input } from "@/components/ui/input";
 import { LoginFormInput, LoginFormInputSchema } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoaderIcon, LogIn } from "lucide-react";
+import {
+  LoaderIcon,
+  ArrowRight,
+  UserRound,
+  LockKeyhole,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { useForm } from "react-hook-form";
@@ -27,6 +27,7 @@ import {
 import { useToast } from "../ui/use-toast";
 
 export function LoginForm() {
+  const [show, toggle] = React.useState(false);
   const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = React.useState(false);
@@ -45,7 +46,7 @@ export function LoginForm() {
       if (loginProcess.success) {
         toast({
           description: loginProcess.message,
-          title: "Login Success",
+          title: "Berhasil masuk",
           variant: "default",
           duration: 3000,
         });
@@ -75,61 +76,59 @@ export function LoginForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <Card className="w-full max-w-sm">
-          <CardHeader>
-            <CardTitle className="text-2xl">Login KDP PIC</CardTitle>
-            <CardDescription>
-              Silahkan Masukkan Username dan Password Anda
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-            <div className="grid gap-2">
-              <FormField
-                control={form.control}
-                name="username"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Username</FormLabel>
+        {(["username", "password"] as const).map((name) => {
+          const pass = name === "password";
+          return (
+            <FormField
+              key={name}
+              control={form.control}
+              name={name}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{pass ? "Kata sandi" : "Username"}</FormLabel>
+                  <div className="credential">
+                    {pass ? <LockKeyhole /> : <UserRound />}
                     <FormControl>
-                      <Input {...field} />
+                      <Input
+                        {...field}
+                        autoComplete={pass ? "current-password" : "username"}
+                        type={pass && !show ? "password" : "text"}
+                        placeholder={
+                          pass ? "Masukkan kata sandi" : "Masukkan username"
+                        }
+                      />
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className="grid gap-2">
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <Input {...field} type="password" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? (
-                <span className="flex items-center">
-                  <LoaderIcon className="mr-2 h-4 w-4 animate-spin" />
-                  Loading
-                </span>
-              ) : (
-                <span className="flex items-center">
-                  <LogIn className="mr-2 h-4 w-4" />
-                  Login
-                </span>
+                    {pass && (
+                      <button
+                        className="reveal-password"
+                        type="button"
+                        aria-label={
+                          show
+                            ? "Sembunyikan kata sandi"
+                            : "Tampilkan kata sandi"
+                        }
+                        onClick={() => toggle(!show)}
+                      >
+                        <span>{show ? <EyeOff /> : <Eye />}</span>
+                      </button>
+                    )}
+                  </div>
+                  <FormMessage />
+                </FormItem>
               )}
-            </Button>
-          </CardFooter>
-        </Card>
+            />
+          );
+        })}
+        <Button disabled={loading} type="submit">
+          {loading ? (
+            <LoaderIcon className="animate-spin" />
+          ) : (
+            <>
+              Masuk
+              <ArrowRight />
+            </>
+          )}
+        </Button>
       </form>
     </Form>
   );

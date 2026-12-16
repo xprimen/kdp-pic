@@ -148,7 +148,7 @@ const EkspedisiKirim = () => {
             variant: "destructive",
           });
         },
-      }
+      },
     );
   }
 
@@ -226,7 +226,7 @@ const EkspedisiKirim = () => {
             )}
           />
           <div className="flex flex-col">
-            <div className="flex items-center p-4 bg-green-500 font-bold">
+            <div className="transaction-heading">
               <h2 className="flex-1 text-white">Kotak</h2>
               <div className="w-24 text-center text-white">
                 Jumlah ({kotaks.data?.length})
@@ -262,7 +262,7 @@ const EkspedisiKirim = () => {
                             } else {
                               kotaksVal.splice(
                                 kotaksVal.indexOf(String(item.id)),
-                                1
+                                1,
                               );
                               form.setValue("kotak", kotaksVal);
                             }
@@ -304,7 +304,7 @@ const EkspedisiKirim = () => {
                             year: "numeric",
                             month: "2-digit",
                             day: "2-digit",
-                          }).format(date || new Date())
+                          }).format(date || new Date()),
                         )
                       }
                     />

@@ -26,7 +26,7 @@ const KotakTabs = ({ userdata }: Props) => {
 
       return router.push(pathname + "?" + params.toString());
     },
-    [pathname, router, searchParams]
+    [pathname, router, searchParams],
   );
 
   const { data: userProfile } = useQuery({
@@ -41,24 +41,31 @@ const KotakTabs = ({ userdata }: Props) => {
   });
 
   const tabParams = searchParams.get("tab");
-  const tab = tabParams ? tabParams : "ekspedisi";
+  const tab =
+    tabParams && ["ekspedisi", "pasang", "buka", "setor"].includes(tabParams)
+      ? tabParams
+      : "ekspedisi";
 
   if (
     userProfile &&
     Object.values(userProfile).some((value) => value === null)
   ) {
-    return <></>;
+    return (
+      <a className="surface block mx-4" href="/secure/akun/user-profile">
+        Lengkapi profil untuk mengakses kotak →
+      </a>
+    );
   }
 
   return (
-    <Tabs defaultValue={tab} className="relative flex flex-col">
+    <Tabs value={tab} className="relative flex flex-col">
       <TabsList className={`grid w-full grid-cols-4 bg-slate-100 h-14`}>
         <TabsTrigger
           onClick={() => createQueryString("tab", "ekspedisi")}
           value="ekspedisi"
           className="h-full text-sm"
         >
-          Terima / Kirim
+          Terima/Kirim
         </TabsTrigger>
         <TabsTrigger
           onClick={() => createQueryString("tab", "pasang")}
@@ -82,16 +89,16 @@ const KotakTabs = ({ userdata }: Props) => {
           Setor
         </TabsTrigger>
       </TabsList>
-      <TabsContent value="ekspedisi" asChild>
+      <TabsContent value="ekspedisi">
         <EkspedisiView />
       </TabsContent>
-      <TabsContent value="pasang" asChild>
+      <TabsContent value="pasang">
         <PasangView userdata={userdata} />
       </TabsContent>
-      <TabsContent value="buka" asChild>
+      <TabsContent value="buka">
         <BukaView userdata={userdata} />
       </TabsContent>
-      <TabsContent value="setor" asChild>
+      <TabsContent value="setor">
         <SetorView />
       </TabsContent>
     </Tabs>

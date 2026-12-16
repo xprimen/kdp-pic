@@ -3,7 +3,7 @@
 import { queryClient } from "@/lib/utils";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, useState, useEffect } from "react";
 import GetTokenWrapper from "./GetTokenWrapper";
 
 function QueryClientWrapper({
@@ -12,6 +12,8 @@ function QueryClientWrapper({
 }: PropsWithChildren<{
   refreshToken: string | "";
 }>) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   return (
     <QueryClientProvider client={queryClient}>
       <GetTokenWrapper refreshToken={refreshToken}>
@@ -19,7 +21,15 @@ function QueryClientWrapper({
           id="admin-main-content"
           className="my-0 mx-auto max-w-screen-sm bg-slate-50 min-h-screen"
         >
-          {children}
+          {mounted ? (
+            children
+          ) : (
+            <div
+              aria-label="Memuat halaman"
+              role="status"
+              className="m-4 h-48 animate-pulse rounded-2xl bg-slate-100"
+            />
+          )}
         </div>
       </GetTokenWrapper>
       <ReactQueryDevtools

@@ -18,7 +18,7 @@ const GetTokenWrapper = ({
   const router = useRouter();
   const { toast } = useToast();
   const pathname = usePathname();
-  const { data } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: ["token"],
     refetchInterval: 1000 * 10,
     queryFn: async () =>
@@ -81,13 +81,33 @@ const GetTokenWrapper = ({
       }
       return null;
     },
-    [pathname, router, toast]
+    [pathname, router, toast],
   );
 
   useEffect(() => {
     if (userProfile) showInfo(userProfile);
   }, [showInfo, userProfile]);
 
+  // The protected forms read the existing query cache when they mount.
+  if (!data?.accessToken) {
+    return (
+      <main className="max-w-screen-sm mx-auto p-4">
+        {isPending ? (
+          <div
+            className="animate-pulse h-48 rounded-2xl bg-white"
+            role="status"
+            aria-label="Memuat halaman"
+          />
+        ) : (
+          <section className="surface stack">
+            <p>Halaman belum dapat dimuat. Periksa koneksi Anda.</p>
+            <Button onClick={() => refetch()}>Coba lagi</Button>
+            <button onClick={() => logoutAction()}>Keluar</button>
+          </section>
+        )}
+      </main>
+    );
+  }
   return <div>{children}</div>;
 };
 

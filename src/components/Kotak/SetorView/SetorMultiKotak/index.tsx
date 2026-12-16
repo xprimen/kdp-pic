@@ -127,7 +127,7 @@ const SetorMultiKotak = () => {
             variant: "destructive",
           });
         },
-      }
+      },
     );
   }
 
@@ -174,7 +174,7 @@ const SetorMultiKotak = () => {
           // onSubmit={form.handleSubmit(onSubmit)}
         >
           <div className="flex flex-col">
-            <div className="flex items-center p-4 bg-green-500 font-bold">
+            <div className="transaction-heading">
               <h2 className="flex-1 text-white">Kotak</h2>
               <div className="w-24 text-center text-white">
                 Jumlah ({data?.length})
@@ -203,7 +203,7 @@ const SetorMultiKotak = () => {
                               parseInt(
                                 form
                                   .getValues("jumlah_setor")
-                                  ?.replaceAll(",", "")
+                                  ?.replaceAll(",", ""),
                               ) || 0;
                             const kotaksVal: number[] =
                               form.getValues("kotak") || [];
@@ -223,7 +223,7 @@ const SetorMultiKotak = () => {
                             setJumlahSetoran(jumlah_setor);
                             form.setValue(
                               "jumlah_setor",
-                              numberToString(jumlah_setor, ",")
+                              numberToString(jumlah_setor, ","),
                             );
                           }}
                           className="size-5 accent-green-400"
@@ -327,7 +327,7 @@ const SetorMultiKotak = () => {
                             year: "numeric",
                             month: "2-digit",
                             day: "2-digit",
-                          }).format(date || new Date())
+                          }).format(date || new Date()),
                         )
                       }
                     />
