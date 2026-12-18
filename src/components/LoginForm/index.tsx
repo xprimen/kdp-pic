@@ -15,7 +15,6 @@ import {
 import { useRouter } from "next/navigation";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { loginAction } from "../../lib/actions/login";
 import {
   Form,
   FormControl,
@@ -42,8 +41,15 @@ export function LoginForm() {
   async function onSubmit(values: LoginFormInput) {
     setLoading(true);
     try {
-      const loginProcess = await loginAction(values);
-      if (loginProcess.success) {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(values),
+      });
+      const loginProcess = await response.json();
+      if (response.ok && loginProcess.success) {
         toast({
           description: loginProcess.message,
           title: "Berhasil masuk",
