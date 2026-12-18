@@ -1,16 +1,20 @@
 import { Toaster } from "@/components/ui/toaster";
 import type { Metadata } from "next";
-import { Lato } from "next/font/google";
 import "./globals.css";
 
-const lato = Lato({
-  weight: ["100", "300", "400", "700", "900"],
-  subsets: ["latin"],
-});
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: "KDP PIC",
   description: "Aplikasi User PIC Wilayah dan Kotak",
+  icons: {
+    icon: "/assets/logo.png",
+    apple: "/assets/logo.png",
+  },
 };
 
 export default function RootLayout({
@@ -19,8 +23,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${lato.className} bg-white overflow-x-hidden `}>
+    <html lang="id">
+      <body>
         {children}
         <Toaster />
       </body>

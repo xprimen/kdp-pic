@@ -11,10 +11,11 @@ const jarakY = (size - height) / 2;
 const logo = "/assets/logo.png";
 
 const Page = ({
-  params: { kode_kotak },
+  params,
 }: {
-  params: { kode_kotak: string };
+  params: Promise<{ kode_kotak: string }>;
 }) => {
+  const { kode_kotak } = React.use(params);
   const qrcodeCanvas = React.useRef<HTMLCanvasElement>(null);
 
   React.useEffect(() => {

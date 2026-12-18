@@ -1,15 +1,7 @@
-import React from "react";
-
-type Props = {
+export default function AuthLayout({
+  children,
+}: {
   children: React.ReactNode;
-};
-
-const AuthLayout = ({ children }: Props) => {
-  return (
-    <div className="container-sm max-w-screen-sm mx-auto flex h-screen justify-center items-center">
-      {children}
-    </div>
-  );
-};
-
-export default AuthLayout;
+}) {
+  return <main className="login">{children}</main>;
+}

@@ -2,7 +2,13 @@
 import { LoginDataResponse } from "@/types";
 import { cookies } from "next/headers";
 
-export const userdata = (): LoginDataResponse => {
-  const data = cookies().get("userdata")?.value;
-  return data ? JSON.parse(data) : null;
+export const userdata = async (): Promise<LoginDataResponse | null> => {
+  const cookieStore = await cookies();
+  const data = cookieStore.get("userdata")?.value;
+  if (!data) return null;
+  try {
+    return JSON.parse(data) as LoginDataResponse;
+  } catch {
+    return null;
+  }
 };

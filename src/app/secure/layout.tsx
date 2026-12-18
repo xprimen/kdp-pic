@@ -1,16 +1,22 @@
 import QueryClientWrapper from "@/components/QueryClientWrapper";
-import { getRefreshToken } from "@/lib/utils-server";
+import { getAccessToken, getRefreshToken } from "@/lib/utils-server";
 import React from "react";
 
 type Props = {
   children: React.ReactNode;
 };
 
-function AdminLayout({ children }: Props) {
-  const refreshToken = getRefreshToken() || "";
+async function AdminLayout({ children }: Props) {
+  const [refreshToken, accessToken] = await Promise.all([
+    getRefreshToken(),
+    getAccessToken(),
+  ]);
 
   return (
-    <QueryClientWrapper refreshToken={refreshToken}>
+    <QueryClientWrapper
+      refreshToken={refreshToken || ""}
+      accessToken={accessToken || ""}
+    >
       {children}
     </QueryClientWrapper>
   );

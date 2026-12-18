@@ -141,7 +141,15 @@ const PasangUpdate = ({ id }: Props) => {
   };
 
   React.useEffect(() => {
-    tryGetPropinsi();
+    let active = true;
+    const loadPropinsi = async () => {
+      if (!active) return;
+      await tryGetPropinsi();
+    };
+    void loadPropinsi();
+    return () => {
+      active = false;
+    };
   }, [tryGetPropinsi]);
 
   React.useEffect(() => {
@@ -537,7 +545,7 @@ const PasangUpdate = ({ id }: Props) => {
                       id="tgl_start"
                       {...field}
                       value={form.getValues("tgl_start")}
-                      onChange={(date) =>
+                      onChange={(date: Date | null) =>
                         form.setValue(
                           "tgl_start",
                           new Intl.DateTimeFormat("fr-CA", {

@@ -9,6 +9,7 @@ const QRCodeScanner = ({ setValue }: Props) => {
   const [error, setError] = React.useState(null);
 
   React.useEffect(() => {
+    let isCleared = false;
     const scanner = new Html5QrcodeScanner(
       "reader",
       {
@@ -18,10 +19,15 @@ const QRCodeScanner = ({ setValue }: Props) => {
           height: 250,
         },
       },
-      false
+      false,
     );
+    const safeClear = () => {
+      if (isCleared) return;
+      isCleared = true;
+      Promise.resolve(scanner.clear()).catch(() => {});
+    };
     const success = (result: any) => {
-      scanner.clear();
+      safeClear();
       setValue(result);
     };
     const error = (err: any) => {
@@ -31,11 +37,18 @@ const QRCodeScanner = ({ setValue }: Props) => {
     scanner.render(success, error);
 
     return () => {
-      scanner.clear();
+      safeClear();
     };
   }, [setValue]);
 
-  return <div id="reader"></div>;
+  return (
+    <section className="surface mx-4 text-center">
+      <p className="mb-4">
+        Izinkan akses kamera, lalu arahkan kode QR ke dalam bingkai.
+      </p>
+      <div id="reader"></div>
+    </section>
+  );
 };
 
 export default QRCodeScanner;

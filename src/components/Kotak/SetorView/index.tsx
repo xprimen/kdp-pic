@@ -27,12 +27,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/use-toast";
 import { deleteKotakBuka, getKotakSetor } from "@/lib/actions/kotak";
 import { numberToString, queryClient } from "@/lib/utils";
-import { statusKotakBGColor, TKotakSetor } from "@/types";
+import { TKotakSetor } from "@/types";
 import { AlertDialogCancel } from "@radix-ui/react-alert-dialog";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   Box,
-  CreditCard,
+  Wallet,
   Delete,
   LoaderIcon,
   RemoveFormatting,
@@ -40,10 +40,9 @@ import {
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 const SetorView = () => {
-  const [kotakBelumSetor, setKotakBelumSetor] = useState<TKotakSetor[]>([]);
   const [loading, setLoading] = useState(false);
   const { data, isFetching } = useQuery({
     queryKey: ["historyKotakSetor"],
@@ -51,11 +50,14 @@ const SetorView = () => {
       const { accessToken } = (await queryClient.getQueryData(["token"])) as {
         accessToken: string;
       };
-      const get = await getKotakSetor(accessToken);
-      setKotakBelumSetor(get.filter((item) => item.id_status_kotak === 3));
-      return get;
+      return await getKotakSetor(accessToken);
     },
   });
+
+  const kotakBelumSetor = useMemo(
+    () => (data ?? []).filter((item) => item.id_status_kotak === 3),
+    [data]
+  );
 
   const mutation = useMutation({
     mutationFn: deleteKotakBuka,
@@ -96,25 +98,34 @@ const SetorView = () => {
             variant: "destructive",
           });
         },
-      }
+      },
     );
   };
 
   return (
-    <div className="mb-20">
-      <div className="px-4 pt-4 flex">
+    <div>
+      <div className="money mx-4 mt-3">
+        <p className="py-2">Belum disetor</p>
+        <h2 className="text-2xl font-bold">
+          {isFetching ? "…" : kotakBelumSetor.length + " kotak"}
+        </h2>
         <Link
           href={
             kotakBelumSetor && kotakBelumSetor.length > 0
               ? "/secure/kotak/setor"
               : ""
           }
-          className="w-full py-6 uppercase text-white text-lg bg-green-600 flex items-center justify-center rounded-lg shadow-md hover:bg-green-800"
+          aria-disabled={!kotakBelumSetor.length}
+          className="pay"
         >
-          <CreditCard className="mr-2" />
-          <span>Setor Kotak</span>
+          <Wallet className="mr-2" />
+          <span>Setor kotak</span>
         </Link>
       </div>
+      <h2 className="mx-4 mt-4 text-lg font-bold">Riwayat setoran</h2>
+      {!isFetching && !data?.length && (
+        <p className="notice">Belum ada riwayat setoran.</p>
+      )}
       <div className="flex flex-col gap-2 my-4">
         {isFetching &&
           [...Array(10)].map((_, i) => (
@@ -136,11 +147,14 @@ const SetorView = () => {
             </div>
           ))}
         {data?.map((dt: TKotakSetor) => (
-          <Card
-            key={dt.id}
-            className={`mx-4 ${statusKotakBGColor[dt.id_status_kotak]}`}
-          >
+          <Card key={dt.id} className="mx-4 surface payment">
             <CardHeader className="py-3">
+              <span
+                className="badge self-start"
+                data-status={dt.id_status_kotak}
+              >
+                {dt.id_status_kotak === 3 ? "Belum setor" : "Sudah setor"}
+              </span>
               <CardTitle className="text-lg flex items-center space-x-4 justify-between">
                 <div className="flex items-center space-x-4">
                   <Box size="20" />
@@ -249,7 +263,7 @@ const SetorView = () => {
                     </AlertDialog>
                   </CollapsibleContent>
                   <CollapsibleTrigger asChild>
-                    <Button variant="link" className="text-white gap-x-1">
+                    <Button variant="link" className="text-primary gap-x-1">
                       <XCircle size="" className="w-6 h-6" />
                       <span>Hapus</span>
                     </Button>

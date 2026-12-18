@@ -82,7 +82,7 @@ const SetorSingleKotak = ({ id }: Props) => {
     if (kotak) {
       form.setValue(
         "jumlah_setor",
-        numberToString(kotak.pendapatan_kotak, ",")
+        numberToString(kotak.pendapatan_kotak, ","),
       );
     }
   }, [kotak, form]);
@@ -139,7 +139,7 @@ const SetorSingleKotak = ({ id }: Props) => {
             variant: "destructive",
           });
         },
-      }
+      },
     );
   }
 
@@ -267,14 +267,14 @@ const SetorSingleKotak = ({ id }: Props) => {
                       id="tgl_setor"
                       {...field}
                       value={form.getValues("tgl_setor")}
-                      onChange={(date) =>
+                      onChange={(date: Date | null) =>
                         form.setValue(
                           "tgl_setor",
                           new Intl.DateTimeFormat("fr-CA", {
                             year: "numeric",
                             month: "2-digit",
                             day: "2-digit",
-                          }).format(date || new Date())
+                          }).format(date || new Date()),
                         )
                       }
                     />

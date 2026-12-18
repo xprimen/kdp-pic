@@ -101,7 +101,7 @@ const UserChangePassword = ({ userdata }: Props) => {
             variant: "destructive",
           });
         },
-      }
+      },
     );
   }
 
@@ -117,7 +117,7 @@ const UserChangePassword = ({ userdata }: Props) => {
             name="passwordold"
             render={({ field }) => (
               <FormItem className="space-y-1 py-4 px-4 bg-white ">
-                <FormLabel className="font-semibold">Password Lama</FormLabel>
+                <FormLabel className="font-semibold">Kata sandi lama</FormLabel>
                 <div className="flex gap-x-2">
                   <FormControl>
                     <Input
@@ -146,7 +146,7 @@ const UserChangePassword = ({ userdata }: Props) => {
             name="password"
             render={({ field }) => (
               <FormItem className="space-y-1 py-4 px-4 bg-white ">
-                <FormLabel className="font-semibold">Password Baru</FormLabel>
+                <FormLabel className="font-semibold">Kata sandi baru</FormLabel>
                 <div className="flex gap-x-2">
                   <FormControl>
                     <Input
@@ -176,7 +176,7 @@ const UserChangePassword = ({ userdata }: Props) => {
             render={({ field }) => (
               <FormItem className="space-y-1 py-4 px-4 bg-white ">
                 <FormLabel className="font-semibold">
-                  Konfirmasi Password Baru
+                  Konfirmasi kata sandi baru
                 </FormLabel>
                 <div className="flex gap-x-2">
                   <FormControl>

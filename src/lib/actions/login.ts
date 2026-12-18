@@ -5,10 +5,11 @@ import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { decodeToken } from "../utils";
 
-export const logoutAction = () => {
-  cookies().delete("token");
-  cookies().delete("userdata");
-  cookies().delete("refreshToken");
+export const logoutAction = async () => {
+  const cookieStore = await cookies();
+  cookieStore.delete("token");
+  cookieStore.delete("userdata");
+  cookieStore.delete("refreshToken");
   redirect("/", RedirectType.replace);
 };
 
@@ -25,7 +26,7 @@ export const loginAction = async (
         "Content-Type": "application/json",
       },
     })
-    .then((res: AxiosResponse) => {
+    .then(async (res: AxiosResponse) => {
       const accessToken = res.data.accessToken;
       const refreshToken = res.data.refreshToken;
       const decodedData = decodeToken<LoginDataResponse>(accessToken);
@@ -46,20 +47,22 @@ export const loginAction = async (
         submawil: decodedData.submawil,
       };
 
-      cookies().set("token", accessToken, {
+      const isSecureCookie = process.env.COOKIE_SECURE === "true";
+      const cookieStore = await cookies();
+      cookieStore.set("token", accessToken, {
         path: "/",
-        httpOnly: process.env.NODE_ENV === "production" ? true : false,
-        secure: process.env.NODE_ENV === "production" ? true : false,
+        httpOnly: process.env.NODE_ENV === "production",
+        secure: isSecureCookie,
       });
-      cookies().set("refreshToken", refreshToken, {
+      cookieStore.set("refreshToken", refreshToken, {
         path: "/",
-        httpOnly: process.env.NODE_ENV === "production" ? true : false,
-        secure: process.env.NODE_ENV === "production" ? true : false,
+        httpOnly: process.env.NODE_ENV === "production",
+        secure: isSecureCookie,
       });
-      cookies().set("userdata", JSON.stringify(dataSave), {
+      cookieStore.set("userdata", JSON.stringify(dataSave), {
         path: "/",
-        httpOnly: process.env.NODE_ENV === "production" ? true : false,
-        secure: process.env.NODE_ENV === "production" ? true : false,
+        httpOnly: process.env.NODE_ENV === "production",
+        secure: isSecureCookie,
       });
       return {
         success: true,
@@ -68,6 +71,7 @@ export const loginAction = async (
       };
     })
     .catch((e) => {
+      console.log(e);
       return {
         success: false,
         message:
@@ -111,8 +115,9 @@ export const createUserAction = async (
     });
 };
 
-export const saveCookie = (cookieName: string, cookieValue: string) => {
-  cookies().set(cookieName, cookieValue, {
+export const saveCookie = async (cookieName: string, cookieValue: string) => {
+  const cookieStore = await cookies();
+  cookieStore.set(cookieName, cookieValue, {
     path: "/",
     httpOnly: true,
     secure: true,

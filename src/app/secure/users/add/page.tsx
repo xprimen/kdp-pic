@@ -1,23 +1,16 @@
 import TopNavbar from "@/components/TopNavbar";
 import UserAdd from "@/components/UserAdd";
 import AnimateSlideIn from "@/components/utilities/AnimateSlideInRight";
-import { LoginDataResponse } from "@/types";
-import { cookies } from "next/headers";
+import { userdata } from "@/lib/utils-server";
 
-const Page = () => {
-  const token = () => {
-    return String(cookies().get("token")?.value);
-  };
-
-  const userdata = (): LoginDataResponse => {
-    const data = cookies().get("userdata")?.value;
-    return data ? JSON.parse(data) : null;
-  };
+const Page = async () => {
+  const user = await userdata();
+  if (!user) return null;
 
   return (
     <AnimateSlideIn direction="left" className="pb-4">
       <TopNavbar title="Tambah User PIC" backButton />
-      <UserAdd userdata={userdata()} />
+      <UserAdd userdata={user} />
     </AnimateSlideIn>
   );
 };

@@ -1,75 +1,107 @@
-"use client";
-import { Button, ButtonProps } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { ListFilter, LucideProps, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
-import React from "react";
-
-type Props = {
-  add?: {
-    variant?: ButtonProps["variant"];
-    size?: ButtonProps["size"];
-    link: string;
-    label?: string;
-    icon?: React.ReactElement<LucideProps>;
+import { SlidersHorizontal, Search } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+  SheetDescription,
+  SheetClose,
+} from "../../ui/sheet";
+import Link from "next/link";
+import { useState } from "react";
+export function useFilters() {
+  const [query, search] = useState(""),
+    [choice, select] = useState("");
+  return {
+    query,
+    search,
+    choice,
+    select,
+    matches: (value: string, option: string) =>
+      (!choice || choice === option) &&
+      value.toLowerCase().includes(query.trim().toLowerCase()),
   };
-  filter?: {
-    variant: ButtonProps["variant"] | "outline";
-    size: ButtonProps["size"] | "icon";
-    onClick: ButtonProps["onClick"];
-    label: string;
-    icon?: React.ReactElement<LucideProps>;
-  };
-  className?: string;
-};
-
-const buttonDefaultCfg = {
-  add: {
-    variant: "default",
-    size: "default",
-    link: "/secure",
-    label: "Tambah",
-    icon: <Plus size={20} />,
-  },
-  filter: {
-    variant: "default",
-    size: "default",
-    onClick: () => {},
-    label: "Filter",
-    icon: <ListFilter size={20} />,
-  },
-};
-
-const TableToolbars = ({ add, filter, className }: Props) => {
-  const router = useRouter();
-  add = add ? ({ ...buttonDefaultCfg.add, ...add } as Props["add"]) : undefined;
-  filter = { ...buttonDefaultCfg.filter, ...filter } as Props["filter"];
-  return (
-    <ScrollArea className={`py-4 px-2 ${className} bg-white relative`}>
-      {add && (
-        <Button
-          variant={add?.variant}
-          size={add.size}
-          className="rounded-3xl mx-2 gap-2 border bg-white hover:bg-slate-200 text-slate-600"
-          onClick={() => router.push(add.link)}
-        >
-          {add.icon}
-          {add.label}
-        </Button>
-      )}
-      {filter && (
-        <Button
-          variant={filter?.variant}
-          size={filter.size}
-          className="rounded-3xl mx-2 gap-2 border bg-white hover:bg-slate-200 text-slate-600"
-          onClick={filter.onClick}
-        >
-          {filter.icon}
-          {filter.label}
-        </Button>
-      )}
-    </ScrollArea>
+}
+export default function TableToolbars({
+  href,
+  label,
+  icon,
+  filters: f,
+  options,
+  pic = false,
+  secondary,
+}: {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+  filters: ReturnType<typeof useFilters>;
+  options: string[];
+  pic?: boolean;
+  secondary?: { href: string; label: string; icon: React.ReactNode };
+}) {
+  const input = (
+    <div className="credential">
+      <Search />
+      <input
+        className="w-full"
+        aria-label="Cari"
+        placeholder={pic ? "Cari nama atau username" : "Cari kotak atau nama"}
+        value={f.query}
+        onChange={(e) => f.search(e.target.value)}
+      />
+    </div>
   );
-};
-
-export default TableToolbars;
+  return (
+    <>
+      {pic && input}
+      <div className="tools">
+        <Link className="primary-action" href={href}>
+          {icon}
+          {label}
+        </Link>
+        {secondary && (
+          <Link className="primary-action" href={secondary.href}>
+            {secondary.icon}
+            {secondary.label}
+          </Link>
+        )}
+        <Sheet>
+          <SheetTrigger>
+            <SlidersHorizontal size={19} />
+            Filter{f.choice || (!pic && f.query) ? " •" : ""}
+          </SheetTrigger>
+          <SheetContent side="bottom">
+            <SheetTitle>Filter {pic ? "PIC" : "kotak"}</SheetTitle>
+            <SheetDescription>
+              {pic ? "Pilih wilayah" : "Cari dalam daftar ini"}
+            </SheetDescription>
+            {!pic && input}
+            <div className="flex flex-wrap gap-2">
+              {["", ...options].map((v) => (
+                <button
+                  key={v}
+                  className="pill"
+                  aria-pressed={v === f.choice}
+                  onClick={() => f.select(v)}
+                >
+                  {v || "Semua"}
+                </button>
+              ))}
+            </div>
+            <div className="tools">
+              <SheetClose className="primary-action">Lihat hasil</SheetClose>
+              <button
+                onClick={() => {
+                  f.search("");
+                  f.select("");
+                }}
+              >
+                Reset
+              </button>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
+    </>
+  );
+}

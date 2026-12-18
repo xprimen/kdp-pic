@@ -63,9 +63,10 @@ const EkspedisiUpdate = ({ id }: Props) => {
         accessToken: string;
       };
       const data = await getEkspedisiKotak(accessToken);
+      console.log("data : ", data);
       let filter = data.filter((item) => item.id === id)[0];
       const filterDetail = filter.detail_kirim_kotaks.filter(
-        (item) => item.status_terima === 0
+        (item) => item.status_terima === 0,
       );
       filter = {
         ...filter,
@@ -136,7 +137,7 @@ const EkspedisiUpdate = ({ id }: Props) => {
             variant: "destructive",
           });
         },
-      }
+      },
     );
   }
 
@@ -193,7 +194,7 @@ const EkspedisiUpdate = ({ id }: Props) => {
             </h2>
           </div>
           <div className="flex flex-col">
-            <div className="flex items-center p-4 bg-green-500 font-bold">
+            <div className="transaction-heading">
               <h2 className="flex-1 text-white">Kotak</h2>
               <div className="w-24 text-center text-white">
                 Jumlah ({data?.detail_kirim_kotaks.length})
@@ -229,7 +230,7 @@ const EkspedisiUpdate = ({ id }: Props) => {
                             } else {
                               kotaksVal.splice(
                                 kotaksVal.indexOf(String(item.id_kotak)),
-                                1
+                                1,
                               );
                               form.setValue("kotak", kotaksVal);
                             }
@@ -264,14 +265,14 @@ const EkspedisiUpdate = ({ id }: Props) => {
                       id="tgl_terima"
                       {...field}
                       value={form.getValues("tgl_terima")}
-                      onChange={(date) =>
+                      onChange={(date: Date | null) =>
                         form.setValue(
                           "tgl_terima",
                           new Intl.DateTimeFormat("fr-CA", {
                             year: "numeric",
                             month: "2-digit",
                             day: "2-digit",
-                          }).format(date || new Date())
+                          }).format(date || new Date()),
                         )
                       }
                     />

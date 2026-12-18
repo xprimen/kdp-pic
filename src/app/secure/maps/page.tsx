@@ -51,18 +51,20 @@ const Maps = () => {
           </Button>
         }
       />
-      <div className="flex h-screen">
+      <div className="flex h-[calc(100dvh-80px)]">
         {isFetching ? (
           <div className="m-auto">
             <Loader className="mr-2 h-8 w-8 animate-spin" />
           </div>
+        ) : error ? (
+          <p className="notice mx-auto">
+            Lokasi tidak tersedia. Izinkan akses lokasi lalu muat ulang peta.
+          </p>
         ) : (
-          !error && (
-            <Map
-              center={[location.latitude, location.longitude]}
-              markers={data}
-            />
-          )
+          <Map
+            center={[location.latitude, location.longitude]}
+            markers={data}
+          />
         )}
       </div>
     </AnimateSlideIn>

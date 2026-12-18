@@ -23,12 +23,16 @@ const Map = ({ center, markers, setValue }: Props) => {
   const latitude = center[0];
   const longitude = center[1];
 
-  const customIcon = L.icon({
-    // iconUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png",
-    iconUrl: "/assets/kotak.png",
-    iconSize: [40, 40],
-    iconAnchor: [12, 40],
-  });
+  const customIcon = React.useMemo(
+    () =>
+      L.icon({
+        // iconUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png",
+        iconUrl: "/assets/kotak.png",
+        iconSize: [40, 40],
+        iconAnchor: [12, 40],
+      }),
+    []
+  );
 
   const CreateMarker = React.useCallback(
     (lat: number, long: number) => {
@@ -94,22 +98,24 @@ const Map = ({ center, markers, setValue }: Props) => {
   );
 
   React.useEffect(() => {
-    map.current = L.map(mapContainerRef.current!).setView(
-      [latitude, longitude],
-      zoom
-    );
+    const container = mapContainerRef.current;
+    if (!container) return;
+
+    const instance = L.map(container).setView([latitude, longitude], zoom);
+    map.current = instance;
     L.tileLayer(
       "https://www.google.cn/maps/vt?lyrs=m@189&gl=cn&x={x}&y={y}&z={z}",
       {
         attribution: "Map data &copy; Google",
         maxZoom: 21,
       }
-    ).addTo(map.current);
+    ).addTo(instance);
 
     CreateMarker(latitude, longitude);
 
     return () => {
-      map?.current?.remove();
+      instance.remove();
+      map.current = null;
     };
   }, [CreateMarker, latitude, longitude, zoom]);
 

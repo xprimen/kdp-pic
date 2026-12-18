@@ -14,29 +14,35 @@ import { PropsWithChildren, useCallback, useEffect } from "react";
 const GetTokenWrapper = ({
   children,
   refreshToken,
-}: PropsWithChildren<{ refreshToken?: string | "" }>) => {
+  accessToken = "",
+}: PropsWithChildren<{ refreshToken?: string | ""; accessToken?: string }>) => {
   const router = useRouter();
   const { toast } = useToast();
   const pathname = usePathname();
-  const { data } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: ["token"],
-    refetchInterval: 1000 * 10,
-    queryFn: async () =>
-      await axios
-        .get(`${process.env.BASE_API}/token`, {
+    enabled: Boolean(refreshToken),
+    initialData: accessToken ? { accessToken } : undefined,
+    initialDataUpdatedAt: 0,
+    refetchInterval: 1000 * 60,
+    staleTime: 1000 * 30,
+    queryFn: async () => {
+      try {
+        const res = await axios.get(`${process.env.BASE_API}/token`, {
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${refreshToken}`,
           },
-        })
-        .then((res) => {
-          return res.data;
-        })
-        .catch((error: AxiosError) => {
-          if (error.response?.status === 403) {
-            logoutAction();
-          }
-        }),
+        });
+        return res.data ?? null;
+      } catch (error) {
+        const axiosError = error as AxiosError;
+        if (axiosError.response?.status === 403 || axiosError.response?.status === 401) {
+          await logoutAction();
+        }
+        throw error;
+      }
+    },
   });
 
   const { data: userProfile } = useQuery({
@@ -45,7 +51,7 @@ const GetTokenWrapper = ({
       const decodedToken = decodeToken<LoginDataResponse>(data.accessToken);
       return getUserProfile(data.accessToken, decodedToken.id);
     },
-    enabled: !!data,
+    enabled: Boolean(data?.accessToken),
   });
 
   const showInfo = useCallback(
@@ -56,7 +62,6 @@ const GetTokenWrapper = ({
         pathname !== "/secure/akun/user-profile"
       ) {
         return toast({
-          key: "info-profile",
           title: "Informasi",
           variant: "default",
           className: "border-info-foreground",
@@ -81,13 +86,33 @@ const GetTokenWrapper = ({
       }
       return null;
     },
-    [pathname, router, toast]
+    [pathname, router, toast],
   );
 
   useEffect(() => {
     if (userProfile) showInfo(userProfile);
   }, [showInfo, userProfile]);
 
+  // The protected forms read the existing query cache when they mount.
+  if (!data?.accessToken) {
+    return (
+      <main className="max-w-screen-sm mx-auto p-4">
+        {isPending ? (
+          <div
+            className="animate-pulse h-48 rounded-2xl bg-white"
+            role="status"
+            aria-label="Memuat halaman"
+          />
+        ) : (
+          <section className="surface stack">
+            <p>Halaman belum dapat dimuat. Periksa koneksi Anda.</p>
+            <Button onClick={() => refetch()}>Coba lagi</Button>
+            <button onClick={() => logoutAction()}>Keluar</button>
+          </section>
+        )}
+      </main>
+    );
+  }
   return <div>{children}</div>;
 };
 
