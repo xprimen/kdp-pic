@@ -14,13 +14,16 @@ import { PropsWithChildren, useCallback, useEffect } from "react";
 const GetTokenWrapper = ({
   children,
   refreshToken,
-}: PropsWithChildren<{ refreshToken?: string | "" }>) => {
+  accessToken = "",
+}: PropsWithChildren<{ refreshToken?: string | ""; accessToken?: string }>) => {
   const router = useRouter();
   const { toast } = useToast();
   const pathname = usePathname();
   const { data, isPending, refetch } = useQuery({
     queryKey: ["token"],
     enabled: Boolean(refreshToken),
+    initialData: accessToken ? { accessToken } : undefined,
+    initialDataUpdatedAt: 0,
     refetchInterval: 1000 * 60,
     staleTime: 1000 * 30,
     queryFn: async () => {
@@ -59,7 +62,6 @@ const GetTokenWrapper = ({
         pathname !== "/secure/akun/user-profile"
       ) {
         return toast({
-          key: "info-profile",
           title: "Informasi",
           variant: "default",
           className: "border-info-foreground",

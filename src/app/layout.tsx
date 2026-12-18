@@ -11,6 +11,10 @@ export const viewport = {
 export const metadata: Metadata = {
   title: "KDP PIC",
   description: "Aplikasi User PIC Wilayah dan Kotak",
+  icons: {
+    icon: "/assets/logo.png",
+    apple: "/assets/logo.png",
+  },
 };
 
 export default function RootLayout({

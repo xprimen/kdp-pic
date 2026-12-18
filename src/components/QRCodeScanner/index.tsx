@@ -9,6 +9,7 @@ const QRCodeScanner = ({ setValue }: Props) => {
   const [error, setError] = React.useState(null);
 
   React.useEffect(() => {
+    let isCleared = false;
     const scanner = new Html5QrcodeScanner(
       "reader",
       {
@@ -20,8 +21,13 @@ const QRCodeScanner = ({ setValue }: Props) => {
       },
       false,
     );
+    const safeClear = () => {
+      if (isCleared) return;
+      isCleared = true;
+      Promise.resolve(scanner.clear()).catch(() => {});
+    };
     const success = (result: any) => {
-      scanner.clear();
+      safeClear();
       setValue(result);
     };
     const error = (err: any) => {
@@ -31,7 +37,7 @@ const QRCodeScanner = ({ setValue }: Props) => {
     scanner.render(success, error);
 
     return () => {
-      scanner.clear();
+      safeClear();
     };
   }, [setValue]);
 

@@ -11,8 +11,10 @@ const emptySubscribe = () => () => {};
 function QueryClientWrapper({
   children,
   refreshToken,
+  accessToken = "",
 }: PropsWithChildren<{
   refreshToken: string | "";
+  accessToken?: string;
 }>) {
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -21,7 +23,7 @@ function QueryClientWrapper({
   );
   return (
     <QueryClientProvider client={queryClient}>
-      <GetTokenWrapper refreshToken={refreshToken}>
+      <GetTokenWrapper refreshToken={refreshToken} accessToken={accessToken}>
         <div
           id="admin-main-content"
           className="my-0 mx-auto max-w-screen-sm bg-slate-50 min-h-screen"

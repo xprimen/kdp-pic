@@ -1,5 +1,5 @@
 import QueryClientWrapper from "@/components/QueryClientWrapper";
-import { getRefreshToken } from "@/lib/utils-server";
+import { getAccessToken, getRefreshToken } from "@/lib/utils-server";
 import React from "react";
 
 type Props = {
@@ -7,10 +7,16 @@ type Props = {
 };
 
 async function AdminLayout({ children }: Props) {
-  const refreshToken = (await getRefreshToken()) || "";
+  const [refreshToken, accessToken] = await Promise.all([
+    getRefreshToken(),
+    getAccessToken(),
+  ]);
 
   return (
-    <QueryClientWrapper refreshToken={refreshToken}>
+    <QueryClientWrapper
+      refreshToken={refreshToken || ""}
+      accessToken={accessToken || ""}
+    >
       {children}
     </QueryClientWrapper>
   );

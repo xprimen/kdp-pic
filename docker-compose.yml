@@ -1,0 +1,16 @@
+services:
+  kdp-pic:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BASE_API: ${BASE_API:-https://apifk.rurosi.my.id}
+    image: kdp-pic:latest
+    container_name: kdp-pic
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      BASE_API: ${BASE_API:-https://apifk.rurosi.my.id}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    restart: unless-stopped

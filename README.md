@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# KDP PIC
 
-## Getting Started
+Aplikasi web mobile-first berbasis **Next.js 16 (App Router)** dan **React 19** untuk **PIC Wilayah (PW)** dan **PIC Kotak (PK)** dalam mengelola siklus operasional kotak donasi: penerimaan/pengiriman ekspedisi, pemasangan, pembukaan (unboxing), penyetoran, pemantauan peta lokasi, serta cetak/scan QR Code.
 
-First, run the development server:
+## Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Framework:** Next.js `16.5.1` (Turbopack, Standalone Output), React `19.3.1`, TypeScript `5.9`
+- **UI & Styling:** Tailwind CSS `3.4`, Radix UI, Lucide Icons, Recharts, Leaflet
+- **State & Validasi:** TanStack Query v5, Axios, React Hook Form, Zod
+- **Testing & Linting:** Jest (`ts-jest`), Testing Library, ESLint 9 (`eslint-config-next`)
+
+## Prasyarat & Environment Variables
+
+Buat file `.env` di root project (file `.env` diabaikan oleh Git):
+
+```env
+BASE_API="https://apifk.rurosi.my.id"
+# Opsional: set "true" jika aplikasi berjalan di balik HTTPS
+# COOKIE_SECURE="true"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> **Catatan:** `BASE_API` di-inline ke bundle client saat build (`next.config.mjs`). Jika `BASE_API` diubah, lakukan build ulang (`npm run build` atau `docker compose up -d --build`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Menjalankan Secara Lokal
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+```powershell
+# Install dependencies
+npm install
 
-## Learn More
+# Development server (localhost:3000)
+npm run dev2
 
-To learn more about Next.js, take a look at the following resources:
+# Development server (bind 192.168.1.2:3000)
+npm run dev
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Lint, TypeScript check, Test, dan Production Build
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Simulasi Backend (Mock Backend)
 
-## Deploy on Vercel
+Jika backend utama sedang tidak tersedia, jalankan mock backend lokal di folder `mock-backend/`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```powershell
+# Terminal 1: Jalankan mock backend (http://localhost:4000)
+node mock-backend/server.mjs
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+# Terminal 2: Jalankan Next.js mengarah ke mock backend
+$env:BASE_API="http://localhost:4000"; npm run dev2
+```
+
+Akun demo login:
+- **PIC Wilayah (PW):** `pw` / `123`
+- **PIC Kotak (PK):** `pk` / `123`
+
+## Deployment dengan Docker
+
+Project sudah dilengkapi `Dockerfile` (multi-stage standalone build), `.dockerignore`, dan `docker-compose.yml`:
+
+```powershell
+# Build & jalankan container di port 3000
+docker compose up -d --build
+```
+
+Atau build manual dengan custom `BASE_API`:
+
+```powershell
+docker build --build-arg BASE_API=https://apifk.rurosi.my.id -t kdp-pic:latest .
+docker run -d -p 3000:3000 -e BASE_API=https://apifk.rurosi.my.id -e COOKIE_SECURE=false --name kdp-pic kdp-pic:latest
+```

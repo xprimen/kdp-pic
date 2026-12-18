@@ -74,8 +74,8 @@ const DashboardChart = () => {
         });
         return {
           month,
-          donasiPW: dataPW?.total_pendapatan || 0,
-          donasiGlobal: dataGLobal?.total_pendapatan || 0,
+          donasiPW: Number(dataPW?.total_pendapatan) || 0,
+          donasiGlobal: Number(dataGLobal?.total_pendapatan) || 0,
         };
       });
 
@@ -102,10 +102,10 @@ const DashboardChart = () => {
       ) : !data ? (
         <Notice>Grafik belum tersedia.</Notice>
       ) : (
-        <ResponsiveContainer width="100%" height={168}>
+        <ResponsiveContainer width="100%" height={180}>
           <BarChart
             data={data}
-            margin={{ left: 0, right: 0, top: 12, bottom: 0 }}
+            margin={{ left: 0, right: 0, top: 20, bottom: 0 }}
             barGap={1}
           >
             <CartesianGrid vertical={false} stroke="var(--line)" />
@@ -117,7 +117,8 @@ const DashboardChart = () => {
               tickLine={false}
             />
             <YAxis
-              width={38}
+              width={44}
+              domain={[0, (dataMax: number) => Math.ceil(dataMax * 1.15) || 1]}
               tickFormatter={(n) =>
                 Intl.NumberFormat("id-ID", { notation: "compact" }).format(n)
               }

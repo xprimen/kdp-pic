@@ -1,6 +1,6 @@
 {
   "name": "kdp-pic",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev -H 192.168.1.2 --turbo",
@@ -14,7 +14,14 @@
   "jest": {
     "testEnvironment": "jsdom",
     "transform": {
-      "^.+\\.tsx?$": ["ts-jest", { "tsconfig": { "jsx": "react-jsx" } }]
+      "^.+\\.tsx?$": [
+        "ts-jest",
+        {
+          "tsconfig": {
+            "jsx": "react-jsx"
+          }
+        }
+      ]
     },
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"

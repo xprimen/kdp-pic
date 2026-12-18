@@ -21,7 +21,7 @@ export default function Page() {
         <svg viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 35 Q85 -18 400 33 V49 H0Z" fill="white" />
         </svg>
-        <b>Yayasan Fatwa Kehidupan</b>
+        <b>Yayasan Padepokan Fatwa Kehidupan</b>
         <h1>Selamat datang</h1>
         <p>Masuk ke akun KDP PIC</p>
         <LoginForm />
