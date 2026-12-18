@@ -9,5 +9,6 @@ test
 *.log
 npm-debug.log*
 bun.lockb
+certificates
 README.md
 AGENTS.md

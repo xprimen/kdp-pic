@@ -1,16 +1,22 @@
 services:
   kdp-pic:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        BASE_API: ${BASE_API:-https://apifk.rurosi.my.id}
-    image: kdp-pic:latest
+    image: ghcr.io/xprimen/kdp-pic:latest
     container_name: kdp-pic
-    ports:
-      - "3000:3000"
+    restart: unless-stopped
+    env_file:
+      - .env
     environment:
       NODE_ENV: production
-      BASE_API: ${BASE_API:-https://apifk.rurosi.my.id}
-      COOKIE_SECURE: ${COOKIE_SECURE:-false}
-    restart: unless-stopped
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "127.0.0.1:3002:3000"
+    deploy:
+      resources:
+        limits:
+          memory: 350M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
