@@ -3,8 +3,10 @@
 import { queryClient } from "@/lib/utils";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { PropsWithChildren, useState, useEffect } from "react";
+import { PropsWithChildren, useSyncExternalStore } from "react";
 import GetTokenWrapper from "./GetTokenWrapper";
+
+const emptySubscribe = () => () => {};
 
 function QueryClientWrapper({
   children,
@@ -12,8 +14,11 @@ function QueryClientWrapper({
 }: PropsWithChildren<{
   refreshToken: string | "";
 }>) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   return (
     <QueryClientProvider client={queryClient}>
       <GetTokenWrapper refreshToken={refreshToken}>
