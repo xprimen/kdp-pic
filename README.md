@@ -1,3 +1,23 @@
+# KDP PIC v2 — demo lokal
+
+Gunakan Node.js 22 atau 24 dan Bun 1.2.22. Dari folder repositori jalankan
+
+~~~sh
+git switch develop-by-codex
+bun install --frozen-lockfile --ignore-scripts
+node scripts/demo.cjs
+~~~
+
+Buka http://127.0.0.1:3000 dan masuk dengan username **demo** dan kata sandi **demo**.
+Pastikan port 3000 dan 3101 kosong. Tekan Ctrl+C untuk berhenti.
+
+Skrip ini menjalankan API simulasi hanya baca dan Next.js di komputer sendiri.
+BASE_API diarahkan ke API simulasi hanya selama proses demo.
+Gunakan data contoh saja. Penyimpanan transaksi dan unggahan tidak tersedia.
+Jangan gunakan akun produksi untuk demo.
+
+---
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started
