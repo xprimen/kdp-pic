@@ -1,6 +1,9 @@
 import { LoginForm } from "@/components/LoginForm";
 import Image from "next/image";
 import { Box } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+
 export default function Page() {
   return (
     <>
